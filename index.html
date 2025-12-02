@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Metas Diárias XP • Neon Azul Dinâmico</title>
+<style>
+:root{
+ --bg:#020612;
+ --bg2:#01040d;
+ --card:#071122;
+ --card-obg:#0c1a33;
+ --accent:#00b7ff;
+ --accent2:#0080ff;
+ --text:#e6f7ff;
+ --muted:#8ebbd1;
+ --success:#00ffea;
+ --neon:0 0 12px var(--accent),0 0 22px var(--accent2);
+ --profile-size:64px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+ background:radial-gradient(circle at top,var(--bg)0,var(--bg2)70%);
+ font-family:Arial,sans-serif;color:var(--text);padding:16px;
+ display:flex;justify-content:center;min-height:100vh;
+}
+.wrapper{width:100%;max-width:480px;position:relative}
+
+/* PERFIL NO TOPO */
+#profile-container{
+ display:flex;align-items:center;gap:12px;margin-bottom:14px;
+ padding:10px;border-radius:12px;
+ background:rgba(255,255,255,.04);
+ box-shadow:0 0 8px rgba(0,0,0,.4);
+}
+#profile-photo{
+ width:var(--profile-size);height:var(--profile-size);
+ border-radius:50%;object-fit:cover;border:2px solid var(--accent);
+ box-shadow:var(--neon);
+}
+#profile-name{
+ font-size:1.1rem;font-weight:bold;color:var(--accent);
+ text-shadow:var(--neon);
+}
+
+/* TÍTULO & BOTÕES FLUTUANTES */
+.title{text-align:center;font-size:1.6rem;text-shadow:var(--neon);margin-top:0;margin-bottom:18px}
+.floating-btn{
+ position:fixed;top:12px;right:12px;z-index:999;
+ width:50px;height:50px;border-radius:50%;
+ background:linear-gradient(145deg,var(--accent),var(--accent2));
+ box-shadow:var(--neon);
+ display:flex;justify-content:center;align-items:center;
+ cursor:pointer;
+}
+.floating-btn.left{left:12px;right:auto}
+.floating-btn img{width:26px;filter:invert(1)}
+
+/* CARDS */
+.card,.card-obg{
+ padding:16px;margin-bottom:18px;border-radius:14px;
+ box-shadow:0 0 0 1px rgba(255,255,255,.06),0 0 25px rgba(0,0,0,.7);
+}
+.card{background:var(--card)}
+.card-obg{background:var(--card-obg)}
+
+/* STATUS GLOBAL */
+.global-box{display:flex;gap:16px;align-items:center}
+.big-level{
+ font-size:3rem;font-weight:bold;color:var(--accent);
+ text-shadow:var(--neon);
+}
+#streak-box{
+ margin-top:8px;font-size:.9rem;color:var(--accent2);
+ text-shadow:0 0 8px var(--accent);
+}
+
+/* DONUT & ATRIBUTOS */
+.donut{
+ --percent:0;width:92px;height:92px;border-radius:50%;
+ background:radial-gradient(farthest-side,var(--bg2)60%,transparent 61%),
+            conic-gradient(var(--accent) calc(var(--percent)*1%),rgba(255,255,255,.08)0);
+ display:flex;justify-content:center;align-items:center;
+ box-shadow:var(--neon);transition:.4s;
+}
+.donut-inner{text-align:center;font-size:.8rem;color:var(--muted)}
+.donut-inner strong{display:block;font-size:1.1rem;color:var(--accent)}
+#attr-list{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.attr-card{
+ background:rgba(255,255,255,.04);padding:10px;border-radius:10px;
+ display:flex;gap:12px;align-items:center;
+ box-shadow:0 0 10px rgba(0,0,0,.3);
+}
+.donut.small{width:50px;height:50px}
+.donut.small .donut-inner{font-size:.6rem}
+.big-level-attr{
+ margin-left:auto;font-size:1.7rem;font-weight:bold;
+ color:var(--accent);text-shadow:var(--neon)
+}
+
+/* TAREFAS */
+.task{
+ border-top:1px solid rgba(255,255,255,.08);
+ padding-top:10px;margin-top:10px;
+}
+.task-header{display:flex;justify-content:space-between;align-items:center}
+.task-chip{
+ font-size:.75rem;padding:3px 10px;border-radius:999px;text-transform:uppercase;
+ border:1px solid var(--accent2);color:var(--accent)
+}
+.chip-obg{color:#66d1ff;border-color:var(--accent)}
+.progress-bar-container{
+ margin-top:6px;background:rgba(255,255,255,.07);
+ border-radius:8px;height:8px;overflow:hidden;
+}
+.progress-bar{
+ height:8px;width:0;
+ background:linear-gradient(90deg,var(--accent),var(--accent2));
+ transition:.3s;
+}
+button{
+ margin-top:10px;padding:9px 16px;border-radius:999px;border:none;
+ background:linear-gradient(135deg,var(--accent),var(--accent2));
+ color:#fff;font-weight:bold;cursor:pointer;font-size:.9rem;
+ box-shadow:var(--neon);
+}
+button:disabled{opacity:.4;cursor:default}
+
+/* CONFIGURAÇÕES */
+#settings-panel.hidden{display:none!important}
+label{display:block;margin-top:10px;font-size:.9rem}
+input,select{
+ width:100%;margin-top:3px;padding:7px;border-radius:8px;
+ border:1px solid rgba(255,255,255,.25);
+ background:var(--bg2);color:var(--text);
+}
+.small{font-size:.75rem;color:var(--muted)}
+.manage-item{
+ margin-top:6px;padding:6px 8px;border-radius:8px;
+ background:rgba(255,255,255,.03);
+ display:flex;justify-content:space-between;align-items:center;
+}
+.mini-btn{
+ padding:4px 8px;font-size:.7rem;border-radius:999px;border:none;
+ background:linear-gradient(135deg,var(--accent),var(--accent2));
+ color:#fff;font-weight:bold;cursor:pointer;box-shadow:var(--neon)
+}
+</style>
+</head>
+<body>
+
+<div id="settings-btn" class="floating-btn">
+ <img src="https://cdn-icons-png.flaticon.com/512/2099/2099058.png">
+</div>
+
+<div class="wrapper">
+
+<!-- PERFIL (se ativo) -->
+<div id="profile-container" style="display:none">
+ <img id="profile-photo" src="">
+ <div id="profile-name"></div>
+</div>
+
+<h1 class="title">SISTEMA</h1>
+
+<!-- STATUS GERAL -->
+<div class="card" id="card-global">
+ <h2>Status Geral</h2>
+ <div class="global-box">
+  <div class="donut" id="donut-global">
+    <div class="donut-inner">
+      <span>XP</span><strong id="donut-global-percent">0%</strong>
+    </div>
+  </div>
+  <div class="big-level" id="big-level">1</div>
+ </div>
+ <div id="streak-box">Streak obrigatórias: 0</div>
+</div>
+
+<!-- ATRIBUTOS -->
+<div class="card"><h2>Atributos</h2><div id="attr-list"></div></div>
+
+<!-- OBRIGATÓRIAS -->
+<div class="card-obg"><h2>Obrigatórias</h2><div id="task-obg"></div></div>
+
+<!-- NORMAIS -->
+<div class="card"><h2>Normais</h2><div id="task-nor"></div></div>
+
+<!-- CONCLUÍDAS (NORMAIS) -->
+<div class="card">
+ <h2 style="font-size:.95rem">Tarefas concluídas (apenas normais)</h2>
+ <div id="task-done"></div>
+</div>
+
+<!-- PAINEL DE CONFIGURAÇÕES -->
+<div id="settings-panel" class="hidden">
+
+<div class="card">
+ <h2>Criar Atributo</h2>
+ <label>Nome:
+  <input id="attr-name">
+ </label>
+ <button id="add-attr-btn">+1 Atributo</button>
+ <div class="small">Gerenciar atributos:</div>
+ <div id="attr-manage"></div>
+</div>
+
+<div class="card">
+ <h2>Criar Tarefa</h2>
+ <label>Nome:<input id="task-name"></label>
+ <label>Tipo:
+  <select id="task-type">
+   <option value="normal">Normal</option>
+   <option value="obrigatoria">Obrigatória</option>
+  </select>
+ </label>
+ <label>Dificuldade:
+  <select id="task-difficulty">
+   <option value="2">Fácil (2 XP)</option>
+   <option value="5">Médio (5 XP)</option>
+   <option value="8">Difícil (8 XP)</option>
+   <option value="11">HARD (11 XP)</option>
+  </select>
+ </label>
+ <label>Cliques p/ 1 conclusão:
+  <input id="task-req" type="number" value="1" min="1">
+ </label>
+ <label>Conclusões por dia:
+  <input id="task-max" placeholder="1,2,3 ou inf">
+ </label>
+ <label>Dias da semana (obrigatórias):</label>
+ <div id="weekday-box">
+   <label><input type="checkbox" value="0"> Dom</label>
+   <label><input type="checkbox" value="1"> Seg</label>
+   <label><input type="checkbox" value="2"> Ter</label>
+   <label><input type="checkbox" value="3"> Qua</label>
+   <label><input type="checkbox" value="4"> Qui</label>
+   <label><input type="checkbox" value="5"> Sex</label>
+   <label><input type="checkbox" value="6"> Sáb</label>
+ </div>
+
+ <label>Atributos (XP por atributo):</label>
+ <div id="task-attrs"></div>
+
+ <button id="add-task-btn">+1 Tarefa</button>
+
+ <div class="small">Gerenciar tarefas:</div>
+ <div id="task-manage"></div>
+</div>
+
+<!-- TEMA E CORES DINÂMICAS -->
+<div class="card">
+ <h2>Tema e Cores</h2>
+
+ <label>Cor base:
+   <input type="color" id="color-base" value="#00b7ff">
+ </label>
+
+ <label>Cor ao chegar no nível 20:
+   <input type="color" id="color-lvl20" value="#ff8800">
+ </label>
+
+ <label>Cor ao chegar no nível 50:
+   <input type="color" id="color-lvl50" value="#ff0055">
+ </label>
+
+ <button id="apply-theme-btn">Aplicar Tema</button>
+</div>
+
+<!-- PERFIL (aba de configurações) -->
+<div class="card" id="profile-settings-card">
+ <h2>Perfil</h2>
+
+ <label>Foto de perfil:
+   <input type="file" id="profile-file" accept="image/*">
+ </label>
+ <div style="margin-top:10px;text-align:center">
+   <img id="profile-preview" src="" style="width:80px;height:80px;object-fit:cover;border-radius:50%;display:none;border:2px solid var(--accent)">
+ </div>
+
+ <label>Nome:
+   <input id="profile-name-input" placeholder="Seu nome">
+ </label>
+
+ <button id="save-profile-btn">Salvar Perfil</button>
+</div>
+
+<!-- CÓDIGOS DO SISTEMA -->
+<div class="card">
+ <h2>Códigos do Sistema</h2>
+
+ <label>Inserir código:
+   <input id="system-code">
+ </label>
+
+ <button id="apply-code-btn">Aplicar</button>
+
+ <p class="small" id="code-desc">
+   • 74 → Oculta/exibe a <b>aba de Perfil</b> (configuração). O perfil do topo continua visível.
+ </p>
+</div>
+
+<!-- INFO FINAL: DATA + DIA -->
+<div class="card">
+ <h2>Informações do Sistema</h2>
+ <p class="small" id="info-date">Data atual: --/--/----</p>
+ <p class="small" id="info-weekday">Dia da semana: --</p>
+</div>
+
+</div> <!-- fecha settings panel -->
+</div> <!-- fecha wrapper -->
+
+<!-- SCRIPT PRINCIPAL -->
+<script>
+// ========= UTIL ===========
+function hojeStr(){
+ const d=new Date();
+ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function diaSemana(){return new Date().getDay();}
+function salvar(){localStorage.setItem("metaXP_v5",JSON.stringify(data))}
+function carregar(){try{return JSON.parse(localStorage.getItem("metaXP_v5"))}catch(e){return null}}
+function clamp(v,min,max){return v<min?min:v>max?max:v}
+
+// ========= TEMA DINÂMICO ===========
+function hexToHsl(hex){
+ hex=hex.replace("#","");
+ if(hex.length===3) hex=hex[0]+hex[0]+hex[1]+hex[1]+hex[2]+hex[2];
+ const r=parseInt(hex.substring(0,2),16)/255;
+ const g=parseInt(hex.substring(2,4),16)/255;
+ const b=parseInt(hex.substring(4,6),16)/255;
+ const max=Math.max(r,g,b),min=Math.min(r,g,b);
+ let h,s,l=(max+min)/2;
+
+ if(max===min){h=s=0;}
+ else{
+   const d=max-min;
+   s=l>0.5?d/(2-max-min):d/(max+min);
+   switch(max){
+     case r:h=(g-b)/d+(g<b?6:0);break;
+     case g:h=(b-r)/d+2;break;
+     case b:h=(r-g)/d+4;break;
+   }
+   h/=6;
+ }
+ return {h:h*360,s:s*100,l:l*100};
+}
+function hslToCss(h,s,l){return `hsl(${h},${s}%,${l}%)`;}
+
+// variações de cor mais suaves
+function gerarVariações(h,s,l){
+ const sAcc=clamp(s,45,90);
+ const lAcc=clamp(l,35,70);
+ return {
+   clara:hslToCss(h,sAcc,clamp(lAcc+10,30,90)),
+   media:hslToCss(h,sAcc,lAcc),
+   escura:hslToCss(h,sAcc,clamp(lAcc-15,15,60)),
+   superEscura:hslToCss(h,sAcc,clamp(lAcc-25,5,50))
+ };
+}
+
+// blend de cor com caminho curto no círculo
+function blendColor(c1,c2,f){ // f = 0–1
+ const a=hexToHsl(c1),b=hexToHsl(c2);
+ let h1=a.h,h2=b.h;
+ let dh=h2-h1;
+ if(dh>180) dh-=360;
+ if(dh<-180) dh+=360;
+ const h=(h1+dh*f+360)%360;
+ const s=a.s+(b.s-a.s)*f;
+ const l=a.l+(b.l-a.l)*f;
+ return {h,s,l};
+}
+
+// aplica tema com base no nível
+function aplicarTema(level){
+ const base=data.theme.base;
+ const lvl20=data.theme.lvl20;
+ const lvl50=data.theme.lvl50;
+
+ let cor;
+ if(level<20){
+   const f=level/20;
+   cor=blendColor(base,lvl20,f);
+ }else if(level<50){
+   const f=(level-20)/30;
+   cor=blendColor(lvl20,lvl50,f);
+ }else{
+   cor=hexToHsl(lvl50);
+ }
+
+ const V=gerarVariações(cor.h,cor.s,cor.l);
+
+ document.documentElement.style.setProperty("--accent",V.media);
+ document.documentElement.style.setProperty("--accent2",V.clara);
+ document.documentElement.style.setProperty("--card",V.escura);
+ document.documentElement.style.setProperty("--card-obg",V.escura);
+ document.documentElement.style.setProperty("--bg",V.superEscura);
+ document.documentElement.style.setProperty("--bg2",V.escura);
+}
+
+// ========= DADOS ===========
+let data=carregar();
+if(!data){
+ data={
+   lastDate:hojeStr(),
+   streak:0,
+   hideProfile:false,
+   theme:{
+     base:"#00b7ff",
+     lvl20:"#ff8800",
+     lvl50:"#ff0055"
+   },
+   profile:{photo:null,name:""},
+   global:{level:1,xp:0,xpForNext:100},
+   attributes:[],
+   tasks:[]
+ };
+ salvar();
+}
+
+function diffDays(a,b){
+ return Math.floor((new Date(b)-new Date(a))/(1000*60*60*24));
+}
+
+// ========= VIRADA DE DIA + STREAK ===========
+function aplicarPenalidadesEStreak(){
+ const hoje=hojeStr();
+ if(data.lastDate===hoje) return;
+
+ const mudou=diffDays(data.lastDate,hoje)>=1;
+ if(!mudou) return;
+
+ const dia=diaSemana(); // 0 = Dom ... 6 = Sáb
+ let todasOK=true;
+
+ data.tasks.forEach(t=>{
+   if(t.type!=="obrigatoria") return;
+
+   const aparece=(!t.weekdays||t.weekdays.length===0||t.weekdays.includes(dia));
+   if(!aparece) return;
+
+   const req=t.req||1;
+   const max=t.max==="inf"?Infinity:Number(t.max)||1;
+   const concl=Math.floor((t.clicks||0)/req);
+
+   if(max!==Infinity && concl<max){
+     todasOK=false;
+     (t.attrXP||[]).forEach(ap=>{
+       const a=data.attributes.find(x=>x.id===ap.id);
+       if(a){
+         const falta=max-concl;
+         a.xp=Math.max(0,a.xp-ap.xp*falta);
+       }
+     });
+   }
+ });
+
+ if(todasOK) data.streak++;
+ else data.streak=0;
+
+ data.tasks.forEach(t=>t.clicks=0);
+ data.lastDate=hoje;
+ salvar();
+}
+
+aplicarPenalidadesEStreak();
+
+// ========= XP ===========
+function addXPGlobal(v){
+ if(v<=0) return;
+ data.global.xp+=v;
+ while(data.global.xp>=data.global.xpForNext){
+   data.global.xp-=data.global.xpForNext;
+   data.global.level++;
+   data.global.xpForNext=Math.ceil(data.global.xpForNext*1.07);
+ }
+ salvar();
+ renderAll();
+}
+function addXPAttr(id,v){
+ const a=data.attributes.find(x=>x.id===id);
+ if(!a) return;
+ a.xp+=v;
+ while(a.xp>=a.xpForNext){
+   a.xp-=a.xpForNext;
+   a.level++;
+   a.xpForNext=Math.ceil(a.xpForNext*1.05);
+ }
+}
+// ========= RENDER GLOBAL ===========
+function renderGlobal(){
+ const pct=(data.global.xp/data.global.xpForNext)*100;
+ document.getElementById("donut-global").style.setProperty("--percent",pct);
+ document.getElementById("donut-global-percent").textContent=pct.toFixed(0)+"%";
+ document.getElementById("big-level").textContent=data.global.level;
+ document.getElementById("streak-box").textContent="Streak obrigatórias: "+data.streak;
+}
+
+// ========= ATRIBUTOS ===========
+let nextAttr=data.attributes.length?Math.max(...data.attributes.map(a=>a.id))+1:1;
+
+function renderAttrs(){
+ const box=document.getElementById("attr-list");
+ box.innerHTML="";
+ if(!data.attributes.length){
+   box.innerHTML="<p class='small'>Nenhum atributo criado.</p>";
+   return;
+ }
+ data.attributes.forEach(a=>{
+   const pct=(a.xp/a.xpForNext)*100;
+   box.innerHTML+=`
+   <div class="attr-card">
+     <div class="donut small" style="--percent:${pct}">
+       <div class="donut-inner"><strong>${pct.toFixed(0)}%</strong></div>
+     </div>
+     <div>
+       <div class="attr-name">${a.name}</div>
+       <div class="attr-meta">${a.xp.toFixed(1)} / ${a.xpForNext}</div>
+     </div>
+     <div class="big-level-attr">${a.level}</div>
+   </div>`;
+ });
+}
+
+function renderAttrInputs(){
+ const box=document.getElementById("task-attrs");
+ box.innerHTML="";
+ if(!data.attributes.length){
+   box.innerHTML="<span class='small'>Nenhum atributo.</span>";
+   return;
+ }
+ data.attributes.forEach(a=>{
+   box.innerHTML+=`
+   <div style="margin-bottom:8px">
+     <span style="font-size:.8rem;display:block;margin-bottom:2px">${a.name}</span>
+     <input type="number" id="xp-${a.id}" placeholder="XP por atributo" min="0" step="0.1">
+   </div>`;
+ });
+}
+
+// botão adicionar atributo
+document.getElementById("add-attr-btn").onclick=()=>{
+ const name=document.getElementById("attr-name").value.trim();
+ if(!name) return;
+ data.attributes.push({
+   id:nextAttr++,
+   name,
+   level:1,
+   xp:0,
+   xpForNext:50
+ });
+ document.getElementById("attr-name").value="";
+ salvar(); renderAll();
+};
+
+// ========= TAREFAS ===========
+let nextTask=data.tasks.length?Math.max(...data.tasks.map(t=>t.id))+1:1;
+
+document.getElementById("add-task-btn").onclick=()=>{
+ const name=document.getElementById("task-name").value.trim();
+ if(!name) return;
+
+ const type=document.getElementById("task-type").value;
+ const baseXP=Number(document.getElementById("task-difficulty").value)||0;
+ const req=Math.max(1,Number(document.getElementById("task-req").value)||1);
+ let max=document.getElementById("task-max").value.trim();
+ if(!max) max="1";
+
+ const weekdays=[...document.querySelectorAll("#weekday-box input:checked")].map(x=>Number(x.value));
+
+ const attrXP=[];
+ data.attributes.forEach(a=>{
+   const v=Number(document.getElementById("xp-"+a.id)?.value);
+   if(v>0) attrXP.push({id:a.id,xp:v});
+ });
+
+ data.tasks.push({
+   id:nextTask++,
+   name,
+   type,
+   baseXP,
+   req,
+   max,
+   clicks:0,
+   attrXP,
+   weekdays
+ });
+
+ document.getElementById("task-name").value="";
+ salvar(); renderAll();
+};
+
+function renderTasks(){
+ const nor=document.getElementById("task-nor");
+ const obg=document.getElementById("task-obg");
+ const done=document.getElementById("task-done");
+ nor.innerHTML=obg.innerHTML=done.innerHTML="";
+
+ const wd=diaSemana(); // 0–6
+
+ data.tasks.forEach(t=>{
+   const req=t.req||1;
+   const clicks=t.clicks||0;
+   const concl=Math.floor(clicks/req);
+   const max=t.max==="inf"?Infinity:Number(t.max)||1;
+   const finished=(max!==Infinity && concl>=max);
+
+   const parcial=clicks%req;
+   const pct=(parcial/req)*100;
+
+   const attrsStr=(t.attrXP||[])
+     .map(ap=>{
+       const a=data.attributes.find(x=>x.id===ap.id);
+       return a?`${a.name} (${ap.xp} XP)`:"";
+     })
+     .filter(x=>x)
+     .join(", ");
+
+   const disabled = finished && (t.type==="obrigatoria"||t.type==="normal");
+
+   const html=`
+     <div class="task">
+       <div class="task-header">
+         <div>${t.name}</div>
+         <div class="task-chip ${t.type==="obrigatoria"?"chip-obg":"chip-norm"}">
+           ${t.type==="obrigatoria"?"Obrigatória":"Normal"}
+         </div>
+       </div>
+       <div class="small">
+         ${parcial}/${req} cliques • ${concl}/${max===Infinity?"∞":max} concluídas<br>
+         ${attrsStr}
+       </div>
+       <div class="progress-bar-container">
+         <div class="progress-bar" style="width:${pct}%"></div>
+       </div>
+       <button data-id="${t.id}" ${disabled?"disabled":""}>+1</button>
+     </div>
+   `;
+
+   if(t.type==="normal"){
+     if(finished) done.innerHTML+=html;
+     else nor.innerHTML+=html;
+   }else{
+     const show=!t.weekdays||t.weekdays.length===0||t.weekdays.includes(wd);
+     if(show) obg.innerHTML+=html;
+   }
+ });
+}
+
+// clique em tarefas (+1)
+document.addEventListener("click",e=>{
+ const id=e.target.dataset?.id;
+ if(!id) return;
+
+ const t=data.tasks.find(x=>x.id==id);
+ if(!t) return;
+
+ const req=t.req||1;
+ const max=t.max==="inf"?Infinity:Number(t.max)||1;
+
+ const conclAntes=Math.floor((t.clicks||0)/req);
+ if(max!==Infinity && conclAntes>=max) return;
+
+ t.clicks=(t.clicks||0)+1;
+
+ const conclDepois=Math.floor(t.clicks/req);
+ if(conclDepois>conclAntes){
+   addXPGlobal(t.baseXP);
+   (t.attrXP||[]).forEach(ap=>addXPAttr(ap.id,ap.xp));
+ }
+
+ salvar(); renderAll();
+});
+
+// ========= GERENCIAMENTO ===========
+function renderManage(){
+ const am=document.getElementById("attr-manage");
+ const tm=document.getElementById("task-manage");
+ am.innerHTML=tm.innerHTML="";
+
+ if(!data.attributes.length){
+   am.innerHTML="<span class='small'>Nenhum atributo.</span>";
+ }else{
+   data.attributes.forEach((a,i)=>{
+     am.innerHTML+=`
+     <div class="manage-item">
+       <span>${i+1}. ${a.name}</span>
+       <div>
+         <button class="mini-btn au" data-id="${a.id}">↑</button>
+         <button class="mini-btn ad" data-id="${a.id}">↓</button>
+         <button class="mini-btn ax" data-id="${a.id}">X</button>
+       </div>
+     </div>`;
+   });
+ }
+
+ if(!data.tasks.length){
+   tm.innerHTML="<span class='small'>Nenhuma tarefa.</span>";
+ }else{
+   data.tasks.forEach((t,i)=>{
+     tm.innerHTML+=`
+     <div class="manage-item">
+       <span>${i+1}. ${t.name} (${t.type})</span>
+       <div>
+         <button class="mini-btn tu" data-id="${t.id}">↑</button>
+         <button class="mini-btn td" data-id="${t.id}">↓</button>
+         <button class="mini-btn tx" data-id="${t.id}">X</button>
+       </div>
+     </div>`;
+   });
+ }
+}
+
+document.addEventListener("click",e=>{
+ const id=e.target.dataset?.id;
+ if(!id) return;
+
+ // apagar atributo
+ if(e.target.classList.contains("ax")){
+   data.attributes=data.attributes.filter(a=>a.id!=id);
+   data.tasks.forEach(t=>t.attrXP=(t.attrXP||[]).filter(ap=>ap.id!=id));
+   salvar(); renderAll();
+ }
+
+ // mover atributo
+ if(e.target.classList.contains("au")||e.target.classList.contains("ad")){
+   const i=data.attributes.findIndex(a=>a.id==id);
+   if(i<0) return;
+   const dir=e.target.classList.contains("au")?-1:1;
+   const n=i+dir;
+   if(n<0||n>=data.attributes.length) return;
+   const tmp=data.attributes[i];
+   data.attributes[i]=data.attributes[n];
+   data.attributes[n]=tmp;
+   salvar(); renderAll();
+ }
+
+ // apagar tarefa
+ if(e.target.classList.contains("tx")){
+   data.tasks=data.tasks.filter(t=>t.id!=id);
+   salvar(); renderAll();
+ }
+
+ // mover tarefa
+ if(e.target.classList.contains("tu")||e.target.classList.contains("td")){
+   const i=data.tasks.findIndex(t=>t.id==id);
+   if(i<0) return;
+   const dir=e.target.classList.contains("tu")?-1:1;
+   const n=i+dir;
+   if(n<0||n>=data.tasks.length) return;
+   const tmp=data.tasks[i];
+   data.tasks[i]=data.tasks[n];
+   data.tasks[n]=tmp;
+   salvar(); renderAll();
+ }
+});
+
+// ========= PERFIL ===========
+function renderProfile(){
+ const cont=document.getElementById("profile-container");
+ const img=document.getElementById("profile-photo");
+ const nameEl=document.getElementById("profile-name");
+ const prev=document.getElementById("profile-preview");
+
+ // código 74: só oculta/mostra a ABA de perfil (config), não o topo
+ if(data.hideProfile){
+   document.getElementById("profile-settings-card").style.display="none";
+ }else{
+   document.getElementById("profile-settings-card").style.display="block";
+ }
+
+ const hasPhoto=!!data.profile.photo;
+ const hasName=!!data.profile.name;
+
+ if(!hasPhoto && !hasName){
+   cont.style.display="none";
+ }else{
+   cont.style.display="flex";
+   img.src=hasPhoto?data.profile.photo:"https://cdn-icons-png.flaticon.com/512/149/149071.png";
+   nameEl.textContent=data.profile.name||"";
+ }
+
+ if(hasPhoto){
+   prev.style.display="block";
+   prev.src=data.profile.photo;
+ }else{
+   prev.style.display="none";
+ }
+}
+
+// file de foto
+document.getElementById("profile-file").addEventListener("change",e=>{
+ const file=e.target.files[0];
+ if(!file) return;
+ const reader=new FileReader();
+ reader.onload=ev=>{
+   data.profile.photo=ev.target.result;
+   salvar();
+   renderProfile();
+ };
+ reader.readAsDataURL(file);
+});
+
+// salvar nome
+document.getElementById("save-profile-btn").onclick=()=>{
+ const name=document.getElementById("profile-name-input").value.trim();
+ data.profile.name=name;
+ salvar();
+ renderProfile();
+};
+
+// ========= APLICAR TEMA PELOS INPUTS ===========
+document.getElementById("apply-theme-btn").onclick=()=>{
+ data.theme.base=document.getElementById("color-base").value;
+ data.theme.lvl20=document.getElementById("color-lvl20").value;
+ data.theme.lvl50=document.getElementById("color-lvl50").value;
+ salvar();
+ renderAll();
+};
+
+// ========= CÓDIGOS DO SISTEMA ===========
+document.getElementById("apply-code-btn").onclick=()=>{
+ const inp=document.getElementById("system-code");
+ const c=inp.value.trim();
+ if(!c) return;
+
+ if(c==="74"){
+   data.hideProfile=!data.hideProfile;
+   salvar();
+   renderProfile();
+ }
+
+ inp.value="";
+};
+
+// ========= BOTÃO DE CONFIGURAÇÕES ===========
+document.getElementById("settings-btn").onclick=()=>{
+ const p=document.getElementById("settings-panel");
+ p.classList.toggle("hidden");
+
+ if(!p.classList.contains("hidden")){
+   document.getElementById("color-base").value=data.theme.base;
+   document.getElementById("color-lvl20").value=data.theme.lvl20;
+   document.getElementById("color-lvl50").value=data.theme.lvl50;
+   document.getElementById("profile-name-input").value=data.profile.name||"";
+
+   const d=new Date();
+   const dias=["Domingo","Segunda","Terça","Quarta","Quinta","Sexta","Sábado"];
+   document.getElementById("info-date").textContent="Data atual: "+d.toLocaleDateString("pt-BR");
+   document.getElementById("info-weekday").textContent="Dia da semana: "+dias[d.getDay()];
+ }
+};
+
+// ========= RENDER ALL ===========
+function renderAll(){
+ aplicarTema(data.global.level);
+ renderGlobal();
+ renderAttrs();
+ renderAttrInputs();
+ renderTasks();
+ renderManage();
+ renderProfile();
+}
+
+// inicia
+renderAll();
+</script>
+</body>
+</html>
